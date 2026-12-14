@@ -174,6 +174,16 @@
   }
   .more-btn[hidden] { display: none; }
 
+  /* Tanda bisa digeser: tepi memudar kalau masih ada isi di sisi itu */
+  .scroll-hint.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+  .scroll-hint.more-left { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px); mask-image: linear-gradient(to right, transparent, #000 48px); }
+  .scroll-hint.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+  .scroll-note { font-size: .8rem; color: var(--text-secondary); }
+  .scroll-note[hidden] { display: none; }
+
+  /* Hanya untuk pembaca layar */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
   /* Filter jenjang */
   .filters {
     position: sticky;
@@ -242,6 +252,7 @@
     margin-top: 2px;
   }
   .card .value small { font-size: .55em; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+  .card .value small.tight { margin-left: 1px; }
 
   .charts { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) {
@@ -269,7 +280,7 @@
   th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
   th { font-weight: 600; color: var(--text-secondary); font-size: .8rem; }
   td.num, th.num { text-align: right; }
-  .mini th:last-child, .mini td:last-child { text-align: right; }
+  .mini th:last-child, .mini td:last-child, .mini .num { text-align: right; }
 
   /* Tabel data */
   .table-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
@@ -584,7 +595,7 @@
   <main id="content" class="hidden">
     <nav class="jump" aria-label="Lompat ke bagian">
       <span class="jump-label">Lompat ke:</span>
-      <div class="jump-links">
+      <div class="jump-links scroll-hint">
         <a href="#sec-temuan">Temuan</a>
         <a href="#sec-grafik">Grafik</a>
         <a href="#sec-ds">Data scientist</a>
@@ -596,7 +607,7 @@
 
     <nav class="filters" aria-label="Filter jenjang">
       <div class="filters-label">Tampilkan jenjang:</div>
-      <div class="seg" id="filter-level"></div>
+      <div class="seg scroll-hint" id="filter-level"></div>
     </nav>
 
     <section class="cards" aria-label="Ringkasan angka" aria-live="polite">
@@ -625,14 +636,21 @@
       <div class="panel">
         <h2>Nilai terganggu menurut kategori pemakaian</h2>
         <p class="sub">Persentase responden yang merasa nilainya terganggu. Ringan = kurang dari 3 jam/hari, Sedang = 3–5 jam, Berat = lebih dari 5 jam.</p>
-        <div class="chart-box tall"><canvas id="chart-category" aria-label="Grafik batang persentase nilai terganggu per kategori pemakaian" role="img"></canvas></div>
+        <div class="chart-box tall"><canvas id="chart-category" aria-label="Grafik batang persentase nilai terganggu per kategori pemakaian" aria-describedby="answer-category" role="img"></canvas></div>
         <p class="answer" id="answer-category"></p>
+        <details>
+          <summary>Lihat data per kategori</summary>
+          <table class="mini">
+            <thead><tr><th>Kategori</th><th class="num">Responden</th><th class="num">Merasa terganggu</th></tr></thead>
+            <tbody id="table-category"></tbody>
+          </table>
+        </details>
       </div>
 
       <div class="panel">
         <h2>Responden per platform</h2>
         <p class="sub">Aplikasi media sosial yang paling sering dipakai</p>
-        <div class="chart-box tall"><canvas id="chart-platform" aria-label="Grafik batang jumlah responden per platform" role="img"></canvas></div>
+        <div class="chart-box tall"><canvas id="chart-platform" aria-label="Grafik batang jumlah responden per platform. Angkanya ada di tabel Lihat data per platform." role="img"></canvas></div>
         <details>
           <summary>Lihat data per platform</summary>
           <table class="mini">
@@ -645,14 +663,22 @@
       <div class="panel wide">
         <h2>Jam main medsos vs jam tidur</h2>
         <p class="sub">Satu titik = satu responden. Titik yang lebih pekat berarti banyak responden bertumpuk di sana. Garis tren (regresi linear) menunjukkan arah umumnya.</p>
-        <div class="chart-box"><canvas id="chart-scatter" aria-label="Grafik sebar jam main media sosial terhadap jam tidur" role="img"></canvas></div>
+        <div class="chart-box"><canvas id="chart-scatter" aria-label="Grafik sebar jam main media sosial terhadap jam tidur" aria-describedby="scatter-desc" role="img"></canvas></div>
+        <p class="sr-only" id="scatter-desc"></p>
       </div>
 
       <div class="panel wide">
         <h2>Apakah pengguna TikTok paling lama main medsos?</h2>
         <p class="sub">Rata-rata jam main medsos per hari, dikelompokkan menurut platform yang paling sering dipakai. Angka "org" = jumlah responden di kelompok itu; kelompok di bawah 30 orang ditandai ⚠ karena hasilnya kurang bisa diandalkan.</p>
-        <div class="chart-box tall"><canvas id="chart-tiktok" aria-label="Grafik batang rata-rata jam main media sosial per platform" role="img"></canvas></div>
+        <div class="chart-box tall"><canvas id="chart-tiktok" aria-label="Grafik batang rata-rata jam main media sosial per platform" aria-describedby="answer-tiktok" role="img"></canvas></div>
         <p class="answer" id="answer-tiktok"></p>
+        <details>
+          <summary>Lihat data rata-rata per platform</summary>
+          <table class="mini">
+            <thead><tr><th>Platform</th><th class="num">Responden</th><th class="num">Rata-rata jam/hari</th></tr></thead>
+            <tbody id="table-tiktok"></tbody>
+          </table>
+        </details>
       </div>
 
       <div class="panel wide" id="sec-ds">
@@ -688,8 +714,9 @@
         <div class="table-tools">
           <input type="search" id="search" class="search" placeholder="Cari di tabel…" aria-label="Cari di tabel data">
           <span class="table-info" id="table-info" aria-live="polite"></span>
+          <span class="scroll-note" id="table-scroll-note" hidden>Geser tabel ke samping untuk melihat semua kolom →</span>
         </div>
-        <div class="table-scroll">
+        <div class="table-scroll scroll-hint">
           <table>
             <thead><tr id="data-head"></tr></thead>
             <tbody id="data-body"></tbody>
@@ -979,6 +1006,9 @@ function strength(r) {
   return "sangat lemah";
 }
 
+// Persentase: tanpa spasi sebelum "%", dan tanpa ",0" untuk angka bulat (0%, 100%, tapi 44,3%)
+const pctNum = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? int(r) : fmt(r); };
+const pct = v => pctNum(v) + "%";
 const fmtS = (v, d = 1) => (v < 0 ? "−" : "") + fmt(Math.abs(v), d);
 const fmtR = r => (r < 0 ? "−" : "") + fmt(Math.abs(r), 2);
 const levelText = () => level === "Semua" ? "semua jenjang" : `jenjang ${level}`;
@@ -993,12 +1023,12 @@ function renderHero(rows) {
   const berat = cat.Berat;
   if (!berat.n) { hero.classList.add("hidden-hero"); return; }
   hero.classList.remove("hidden-hero");
-  $("hero-num").textContent = fmt(berat.pct) + "%";
+  $("hero-num").textContent = pct(berat.pct);
   $("hero-main").textContent = "pelajar yang main medsos lebih dari 5 jam sehari merasa nilainya terganggu.";
   // \u2060 (word joiner) mencegah "3–5" terpotong di antara "3–" dan "5"
   const compare = [["Sedang", "3–\u20605 jam"], ["Ringan", "kurang dari 3 jam"]]
     .filter(([c]) => cat[c].n)
-    .map(([c, label]) => `${fmt(cat[c].pct)}% pada pemakaian ${label} (${int(cat[c].n)} org${cat[c].n < MIN_N ? " ⚠" : ""})`);
+    .map(([c, label]) => `${pct(cat[c].pct)} pada pemakaian ${label} (${int(cat[c].n)} org${cat[c].n < MIN_N ? " ⚠" : ""})`);
   $("hero-sub").textContent =
     (compare.length ? `Bandingkan dengan ${compare.join(" dan ")}. ` : "") +
     `Dari ${int(berat.n)} responden kategori Berat (${levelText()})` +
@@ -1016,7 +1046,7 @@ function renderFindings(rows) {
   const counts = {};
   rows.forEach(r => { counts[r.platform] = (counts[r.platform] || 0) + 1; });
   const [topP, topC] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-  items.push(`<strong>${esc(topP)}</strong> paling banyak dipakai: ${int(topC)} responden (${fmt(topC / n * 100)}%).`);
+  items.push(`<strong>${esc(topP)}</strong> paling banyak dipakai: ${int(topC)} responden (${pct(topC / n * 100)}).`);
 
   // Kategori ringan vs berat
   const cat = CATEGORIES.map(c => {
@@ -1025,7 +1055,7 @@ function renderFindings(rows) {
   }).filter(g => g.n > 0);
   if (cat.length >= 2) {
     const lo = cat[0], hi = cat[cat.length - 1];
-    items.push(`Di kategori <strong>${hi.c}</strong>, ${fmt(hi.pct)}% merasa nilainya terganggu, dibanding ${fmt(lo.pct)}% di kategori ${lo.c}` +
+    items.push(`Di kategori <strong>${hi.c}</strong>, ${pct(hi.pct)} merasa nilainya terganggu, dibanding ${pct(lo.pct)} di kategori ${lo.c}` +
       ` (${int(hi.n)} vs ${int(lo.n)} responden).`);
   }
 
@@ -1038,7 +1068,7 @@ function renderFindings(rows) {
 
   // Kurang tidur
   const short = rows.filter(r => r.sleep < 7).length;
-  items.push(`${fmt(short / n * 100)}% responden tidur <strong>kurang dari 7 jam</strong> per malam.`);
+  items.push(`${pct(short / n * 100)} responden tidur <strong>kurang dari 7 jam</strong> per malam.`);
 
   // Platform dengan pemakaian terlama (kelompok cukup besar)
   const groups = {};
@@ -1131,7 +1161,7 @@ function renderRecommendations(rows) {
   const s = fits.sleep, a = fits.addicted, m = fits.mental;
 
   const why1 = cat.Sedang.n && cat.Berat.n
-    ? `Di data ini, yang merasa nilainya terganggu naik dari ${fmt(cat.Sedang.pct)}% (3–5 jam) menjadi ${fmt(cat.Berat.pct)}% (lebih dari 5 jam).`
+    ? `Di data ini, yang merasa nilainya terganggu naik dari ${pct(cat.Sedang.pct)} (3–5 jam) menjadi ${pct(cat.Berat.pct)} (lebih dari 5 jam).`
     : "Makin lama main medsos, makin banyak yang merasa nilainya terganggu.";
   const why2 = s
     ? `Tiap tambahan 1 jam main medsos berkaitan dengan tidur sekitar ${fmt(Math.abs(s.slope))} jam ${s.slope < 0 ? "lebih sedikit" : "lebih banyak"} (r = ${fmtR(s.r)}).`
@@ -1155,7 +1185,7 @@ function renderKpis(rows) {
   $("kpi-n").textContent = int(n);
   $("kpi-usage").innerHTML = n ? `${fmt(mean(rows.map(r => r.usage).filter(Number.isFinite)))}<small>jam/hari</small>` : "–";
   $("kpi-sleep").innerHTML = n ? `${fmt(mean(rows.map(r => r.sleep).filter(Number.isFinite)))}<small>jam/malam</small>` : "–";
-  $("kpi-affect").innerHTML = n ? `${fmt(affected / n * 100)}<small>%</small>` : "–";
+  $("kpi-affect").innerHTML = n ? `${pctNum(affected / n * 100)}<small class="tight">%</small>` : "–";
   const allCountries = new Set(allRows.map(r => r.country)).size;
   $("src-n").textContent = int(allRows.length);
   $("src-countries").textContent = allCountries;
@@ -1228,7 +1258,7 @@ function renderCharts(rows) {
   rows.forEach(r => { counts[r.platform] = (counts[r.platform] || 0) + 1; });
   const platforms = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   $("table-platform").innerHTML = platforms
-    .map(([p, c]) => `<tr><td>${esc(p)}</td><td>${int(c)} (${fmt(c / n * 100)}%)</td></tr>`).join("");
+    .map(([p, c]) => `<tr><td>${esc(p)}</td><td>${int(c)} (${pct(c / n * 100)})</td></tr>`).join("");
 
   charts.platform = new Chart($("chart-platform"), {
     type: "bar",
@@ -1240,7 +1270,7 @@ function renderCharts(rows) {
       plugins: {
         legend: { display: false },
         barLabels: { color: t.textPri },
-        tooltip: { ...tooltip, callbacks: { label: c => `${int(c.parsed.x)} responden (${fmt(c.parsed.x / n * 100)}%)` } }
+        tooltip: { ...tooltip, callbacks: { label: c => `${int(c.parsed.x)} responden (${pct(c.parsed.x / n * 100)})` } }
       },
       scales: hBarScales()
     },
@@ -1265,12 +1295,12 @@ function renderCharts(rows) {
       layout: { padding: { top: 22 } },
       plugins: {
         legend: { display: false },
-        barLabels: { color: t.textPri, format: v => fmt(v) + "%" },
+        barLabels: { color: t.textPri, format: v => pct(v) },
         tooltip: { ...tooltip, callbacks: {
           title: items => `${cat[items[0].dataIndex].c} (${CAT_RANGE[cat[items[0].dataIndex].c]})`,
           label: c => {
             const g = cat[c.dataIndex];
-            return [`${fmt(g.pct)}% merasa nilainya terganggu`, `${int(g.yes)} dari ${int(g.n)} responden`];
+            return [`${pct(g.pct)} merasa nilainya terganggu`, `${int(g.yes)} dari ${int(g.n)} responden`];
           }
         } }
       },
@@ -1288,7 +1318,7 @@ function renderCharts(rows) {
   if (!withData.length) {
     catAnswer = "Tidak ada data untuk jenjang ini.";
   } else {
-    const parts = withData.map(g => `${g.c} ${fmt(g.pct)}%`).join(", ");
+    const parts = withData.map(g => `${g.c} ${pct(g.pct)}`).join(", ");
     const hi = withData.reduce((a, b) => (b.pct > a.pct ? b : a));
     catAnswer = `Makin berat pemakaian, makin banyak yang merasa nilainya terganggu: ${parts}; tertinggi di kategori ${hi.c}.`;
     const ordered = withData.every((g, i) => i === 0 || g.pct >= withData[i - 1].pct);
@@ -1296,9 +1326,18 @@ function renderCharts(rows) {
     if (small.length) catAnswer += ` Hati-hati, kelompok ${small.join(" dan ")} isinya sedikit.`;
   }
   $("answer-category").textContent = catAnswer;
+  $("table-category").innerHTML = cat.map(g =>
+    `<tr><td>${g.n && g.n < MIN_N ? "⚠ " : ""}${g.c} (${esc(CAT_RANGE[g.c])})</td><td class="num">${int(g.n)}</td>` +
+    `<td class="num">${g.n ? `${int(g.yes)} (${pct(g.pct)})` : "–"}</td></tr>`).join("");
 
   // 3) Sebaran jam main vs jam tidur + garis tren (regresi linear)
   const fs = fits.sleep;
+  const ys = rows.map(r => r.sleep).filter(Number.isFinite);
+  $("scatter-desc").textContent = !fs ? "Data tidak cukup untuk grafik sebar." :
+    `Grafik sebar ${int(fs.n)} responden. Jam main medsos ${fmt(fs.minX)} sampai ${fmt(fs.maxX)} jam per hari, ` +
+    `jam tidur ${fmt(Math.min(...ys))} sampai ${fmt(Math.max(...ys))} jam per malam. Garis tren ${fs.slope < 0 ? "menurun" : "menaik"}, ` +
+    `r = ${fmtR(fs.r)} (hubungan ${strength(fs.r)}): tiap tambah 1 jam main medsos, jam tidur rata-rata ` +
+    `${fs.slope < 0 ? "berkurang" : "bertambah"} sekitar ${fmt(Math.abs(fs.slope))} jam.`;
   const trendData = fs ? [{ x: fs.minX, y: fs.predict(fs.minX) }, { x: fs.maxX, y: fs.predict(fs.maxX) }] : [];
   charts.scatter = new Chart($("chart-scatter"), {
     type: "scatter",
@@ -1394,6 +1433,9 @@ function renderCharts(rows) {
   else answer = `Tidak, yang paling lama justru pengguna ${top.p} (rata-rata ${fmt(top.mean)} jam per hari, ${top.n} responden), ` +
     `sedangkan TikTok ada di urutan ke-${ttRank} dengan ${fmt(tt.mean)} jam per hari (${tt.n} responden).`;
   $("answer-tiktok").textContent = answer;
+  $("table-tiktok").innerHTML = usage.map(g =>
+    `<tr><td>${g.n < MIN_N ? "⚠ " : ""}${g.p === "TikTok" ? "<strong>TikTok</strong>" : esc(g.p)}</td>` +
+    `<td class="num">${int(g.n)}</td><td class="num">${fmt(g.mean)} jam</td></tr>`).join("");
 }
 
 // ---------- Tabel data yang bisa dicari ----------
@@ -1450,6 +1492,7 @@ function renderTable(opts = {}) {
   const more = $("table-more");
   more.hidden = remaining <= 0;
   more.textContent = `Tampilkan ${int(Math.min(TABLE_PAGE, remaining))} lagi (sisa ${int(remaining)})`;
+  if (typeof hints !== "undefined") updateHints();
 }
 
 $("table-more").addEventListener("click", () => {
@@ -1457,6 +1500,22 @@ $("table-more").addEventListener("click", () => {
   renderTable({ reset: false });
 });
 tableMQ.addEventListener("change", () => { if (allRows.length) renderTable(); });
+
+// ---------- Tanda geser: pudarkan tepi yang masih punya isi ----------
+function scrollHint(el) {
+  const update = () => {
+    const max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle("more-left", max > 2 && el.scrollLeft > 2);
+    el.classList.toggle("more-right", max > 2 && el.scrollLeft < max - 2);
+    if (el.classList.contains("table-scroll")) $("table-scroll-note").hidden = max <= 2;
+  };
+  el.addEventListener("scroll", update, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(update).observe(el);
+  window.addEventListener("resize", update);
+  return update;
+}
+var hints = [...document.querySelectorAll(".scroll-hint")].map(scrollHint);
+function updateHints() { requestAnimationFrame(() => hints.forEach(h => h())); }
 
 // ---------- Tombol kembali ke atas ----------
 const toTop = $("to-top");
