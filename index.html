@@ -27,7 +27,7 @@
     --accent-soft: rgba(106, 76, 226, 0.32);
     --accent-tint: #efebfc;
     --on-accent: #ffffff;
-    --muted: #cbc5de;
+    --muted: #908aa8; /* 3,29:1 terhadap kartu putih */
     --trend: #2b1872;
     --neg: #c2410c;
     --shadow: 0 1px 2px rgba(40, 20, 90, .04), 0 4px 16px rgba(40, 20, 90, .06);
@@ -46,7 +46,7 @@
       --accent-soft: rgba(152, 135, 239, 0.38);
       --accent-tint: #262040;
       --on-accent: #16122a;
-      --muted: #4a4560;
+      --muted: #716b8c; /* 3,48:1 terhadap kartu gelap */
       --trend: #f1ecff;
       --neg: #f08a5d;
       --shadow: none;
@@ -65,7 +65,7 @@
     --accent-soft: rgba(152, 135, 239, 0.38);
     --accent-tint: #262040;
     --on-accent: #16122a;
-    --muted: #4a4560;
+    --muted: #716b8c;
     --trend: #f1ecff;
     --neg: #f08a5d;
     --shadow: none;
@@ -101,7 +101,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-height: 34px;
+    min-height: 44px;
     padding: 5px 12px;
     border: 0;
     border-radius: 999px;
@@ -141,7 +141,7 @@
     font: inherit;
     font-size: .9rem;
     padding: 8px 14px;
-    min-height: 40px;
+    min-height: 44px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--surface-1);
@@ -210,7 +210,7 @@
   summary { cursor: pointer; color: var(--text-secondary); padding: 4px 0; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  th { font-weight: 600; color: var(--text-secondary); font-size: .78rem; }
+  th { font-weight: 600; color: var(--text-secondary); font-size: .8rem; }
   td.num, th.num { text-align: right; }
   .mini th:last-child, .mini td:last-child { text-align: right; }
 
@@ -241,7 +241,7 @@
     display: inline-block;
     padding: 1px 8px;
     border-radius: 999px;
-    font-size: .78rem;
+    font-size: .8rem;
     background: var(--accent-tint);
     color: var(--text-primary);
   }
@@ -258,6 +258,32 @@
     color: var(--on-accent);
     cursor: pointer;
   }
+  /* Kartu sorotan: temuan terpenting */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 20px 28px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 22px 26px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--shadow);
+  }
+  .hero.hidden-hero { display: none; }
+  .hero-num {
+    font-size: clamp(2.6rem, 9vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-text { flex: 1 1 280px; min-width: 0; }
+  .hero-eyebrow { margin: 0 0 2px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .hero-main { margin: 0; font-size: clamp(1.05rem, 2.6vw, 1.3rem); font-weight: 700; line-height: 1.35; }
+  .hero-sub { margin: 6px 0 0; font-size: .9rem; line-height: 1.45; }
+
   /* Temuan utama & rekomendasi */
   .findings { margin-bottom: 16px; }
   .findings ul { margin: 6px 0 0; padding-left: 1.2em; }
@@ -317,7 +343,7 @@
     margin-top: 8px;
     padding: 1px 8px;
     border-radius: 999px;
-    font-size: .74rem;
+    font-size: .8rem;
     font-weight: 600;
     background: var(--accent-tint);
     color: var(--text-primary);
@@ -368,7 +394,7 @@
   }
   .corr .meter span { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
   .corr .meter span.neg { background: var(--neg); }
-  .corr .scale { display: flex; justify-content: space-between; font-size: .7rem; color: var(--text-secondary); margin-top: -6px; }
+  .corr .scale { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-secondary); margin-top: -6px; }
   .corr p { margin: 6px 0 0; font-size: .88rem; }
   .note { font-size: .82rem; color: var(--text-secondary); margin: 10px 0 0; }
 
@@ -383,7 +409,7 @@
   input[type="range"] {
     flex: 1 1 220px;
     accent-color: var(--accent);
-    height: 32px; /* area sentuh lebih besar */
+    height: 44px; /* area sentuh 44px */
   }
   .sim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
   .sim-grid .card { box-shadow: none; }
@@ -418,7 +444,7 @@
   /* HP kecil (misalnya lebar 320–360px) */
   @media (max-width: 360px) {
     .card .value { font-size: 1.3rem; }
-    .card .label { font-size: .75rem; }
+    .card .label { font-size: .8rem; }
     .sim-grid { grid-template-columns: 1fr; }
   }
 
@@ -450,7 +476,7 @@
     }
     .table-scroll td::before {
       content: attr(data-label);
-      font-size: .72rem;
+      font-size: .8rem;
       color: var(--text-secondary);
     }
     .table-scroll td.id {
@@ -508,6 +534,15 @@
       <div class="card"><div class="label">Merasa nilainya terganggu</div><div class="value" id="kpi-affect">–</div></div>
     </section>
 
+    <section class="hero" id="hero" aria-live="polite">
+      <div class="hero-num" id="hero-num">–</div>
+      <div class="hero-text">
+        <p class="hero-eyebrow">Temuan terpenting</p>
+        <p class="hero-main" id="hero-main"></p>
+        <p class="hero-sub" id="hero-sub"></p>
+      </div>
+    </section>
+
     <section class="panel findings" aria-live="polite">
       <h2>Temuan utama</h2>
       <p class="sub" id="findings-sub">Dihitung otomatis dari data.</p>
@@ -515,6 +550,13 @@
     </section>
 
     <section class="charts">
+      <div class="panel">
+        <h2>Nilai terganggu menurut kategori pemakaian</h2>
+        <p class="sub">Persentase responden yang merasa nilainya terganggu. Ringan = kurang dari 3 jam/hari, Sedang = 3–5 jam, Berat = lebih dari 5 jam.</p>
+        <div class="chart-box tall"><canvas id="chart-category" aria-label="Grafik batang persentase nilai terganggu per kategori pemakaian" role="img"></canvas></div>
+        <p class="answer" id="answer-category"></p>
+      </div>
+
       <div class="panel">
         <h2>Responden per platform</h2>
         <p class="sub">Aplikasi media sosial yang paling sering dipakai</p>
@@ -526,13 +568,6 @@
             <tbody id="table-platform"></tbody>
           </table>
         </details>
-      </div>
-
-      <div class="panel">
-        <h2>Nilai terganggu menurut kategori pemakaian</h2>
-        <p class="sub">Persentase responden yang merasa nilainya terganggu. Ringan = kurang dari 3 jam/hari, Sedang = 3–5 jam, Berat = lebih dari 5 jam.</p>
-        <div class="chart-box tall"><canvas id="chart-category" aria-label="Grafik batang persentase nilai terganggu per kategori pemakaian" role="img"></canvas></div>
-        <p class="answer" id="answer-category"></p>
       </div>
 
       <div class="panel wide">
@@ -827,6 +862,7 @@ function update() {
     mental: linreg(rows, "mental")
   };
   renderKpis(rows);
+  renderHero(rows);
   renderFindings(rows);
   renderCharts(rows);
   renderDataScience(rows);
@@ -870,6 +906,28 @@ function strength(r) {
 const fmtS = (v, d = 1) => (v < 0 ? "−" : "") + fmt(Math.abs(v), d);
 const fmtR = r => (r < 0 ? "−" : "") + fmt(Math.abs(r), 2);
 const levelText = () => level === "Semua" ? "semua jenjang" : `jenjang ${level}`;
+
+// ---------- Kartu sorotan: temuan terpenting (dihitung dari data) ----------
+function renderHero(rows) {
+  const hero = $("hero");
+  const cat = Object.fromEntries(CATEGORIES.map(c => {
+    const g = rows.filter(r => r.category === c);
+    return [c, { n: g.length, pct: g.length ? g.filter(r => r.affects === "Ya").length / g.length * 100 : null }];
+  }));
+  const berat = cat.Berat;
+  if (!berat.n) { hero.classList.add("hidden-hero"); return; }
+  hero.classList.remove("hidden-hero");
+  $("hero-num").textContent = fmt(berat.pct) + "%";
+  $("hero-main").textContent = "pelajar yang main medsos lebih dari 5 jam sehari merasa nilainya terganggu.";
+  // \u2060 (word joiner) mencegah "3–5" terpotong di antara "3–" dan "5"
+  const compare = [["Sedang", "3–\u20605 jam"], ["Ringan", "kurang dari 3 jam"]]
+    .filter(([c]) => cat[c].n)
+    .map(([c, label]) => `${fmt(cat[c].pct)}% pada pemakaian ${label} (${int(cat[c].n)} org${cat[c].n < MIN_N ? " ⚠" : ""})`);
+  $("hero-sub").textContent =
+    (compare.length ? `Bandingkan dengan ${compare.join(" dan ")}. ` : "") +
+    `Dari ${int(berat.n)} responden kategori Berat (${levelText()})` +
+    (berat.n < MIN_N ? " ⚠ kelompoknya kecil, jadi hasilnya kurang bisa diandalkan." : ".");
+}
 
 // ---------- Temuan utama (dihitung dari data) ----------
 function renderFindings(rows) {
@@ -1052,7 +1110,7 @@ const barLabels = {
     const horizontal = chart.options.indexAxis === "y";
     ctx.save();
     ctx.fillStyle = opts.color;
-    ctx.font = `600 ${isSmall() ? 11 : 12}px ` + Chart.defaults.font.family;
+    ctx.font = `600 ${isSmall() ? 12 : 13}px ` + Chart.defaults.font.family;
     ctx.textBaseline = horizontal ? "middle" : "bottom";
     ctx.textAlign = horizontal ? "left" : "center";
     chart.getDatasetMeta(0).data.forEach((bar, i) => {
@@ -1069,7 +1127,7 @@ function renderCharts(rows) {
   const t = chartTheme();
   const n = rows.length;
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  Chart.defaults.font.size = isSmall() ? 11 : 12;
+  Chart.defaults.font.size = isSmall() ? 12 : 13;
   Chart.defaults.color = t.textSec;
   Object.values(charts).forEach(c => c.destroy());
 
@@ -1173,7 +1231,7 @@ function renderCharts(rows) {
         label: "Responden",
         data: rows.map(r => ({ x: r.usage, y: r.sleep })),
         backgroundColor: t.accentSoft,
-        borderColor: t.surface,
+        borderColor: t.accent, // tepi ungu penuh: titik tetap terlihat (>= 3:1), isi transparan menunjukkan kepadatan
         borderWidth: 1,
         pointRadius: isSmall() ? 4 : 5,
         pointHoverRadius: 7,
