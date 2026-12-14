@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebiasaan Media Sosial Pelajar</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f4fb;
+    --surface-1: #ffffff;
+    --text-primary: #1c1830;
+    --text-secondary: #615b74;
+    --border: #e7e3f3;
+    --grid: #eeebf5;
+    --accent: #6a4ce2;
+    --accent-soft: rgba(106, 76, 226, 0.32);
+    --accent-tint: #efebfc;
+    --on-accent: #ffffff;
+    --muted: #cbc5de;
+    --trend: #2b1872;
+    --neg: #c2410c;
+    --shadow: 0 1px 2px rgba(40, 20, 90, .04), 0 4px 16px rgba(40, 20, 90, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #121019;
+      --surface-1: #1b1825;
+      --text-primary: #efedf6;
+      --text-secondary: #a29db5;
+      --border: #2c2840;
+      --grid: #2c2840;
+      --accent: #9887ef;
+      --accent-soft: rgba(152, 135, 239, 0.38);
+      --accent-tint: #262040;
+      --on-accent: #16122a;
+      --muted: #4a4560;
+      --trend: #f1ecff;
+      --neg: #f08a5d;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  header h1 { font-size: clamp(1.4rem, 4.5vw, 2rem); margin: 0 0 6px; letter-spacing: -0.01em; }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--text-secondary); max-width: 65ch; }
+
+  /* Filter jenjang */
+  .filters {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 18px -16px 0;
+    padding: 10px 16px;
+    background: color-mix(in srgb, var(--page) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .filters-label { font-size: .8rem; color: var(--text-secondary); margin-bottom: 6px; }
+  .seg {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button {
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: .9rem;
+    padding: 8px 14px;
+    min-height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-1);
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg button .count { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .seg button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .seg button[aria-pressed="true"] .count { color: inherit; opacity: .8; }
+  .seg button:focus-visible, .search:focus-visible, .status button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 12px 0 20px;
+  }
+  @media (min-width: 640px) { .cards { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 900px) { .cards { gap: 16px; } }
+  .card, .panel {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card { padding: 14px 16px; border-top: 3px solid var(--accent); }
+  .card .label { font-size: .8rem; color: var(--text-secondary); }
+  .card .value {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .card .value small { font-size: .55em; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+
+  .charts { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) {
+    .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel.wide { grid-column: 1 / -1; }
+  }
+  .panel { padding: 16px; min-width: 0; }
+  .panel h2 { font-size: 1.05rem; margin: 0 0 2px; }
+  .panel .sub { margin: 0 0 12px; font-size: .85rem; color: var(--text-secondary); }
+  /* Tinggi grafik menyesuaikan tinggi layar (penting untuk HP posisi miring) */
+  .chart-box { position: relative; height: clamp(250px, 58vh, 340px); }
+  .chart-box.tall { height: clamp(300px, 72vh, 440px); }
+  .answer {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-tint);
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  details { margin-top: 12px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--text-secondary); padding: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { font-weight: 600; color: var(--text-secondary); font-size: .78rem; }
+  td.num, th.num { text-align: right; }
+  .mini th:last-child, .mini td:last-child { text-align: right; }
+
+  /* Tabel data */
+  .table-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+  .search {
+    flex: 1 1 240px;
+    font: inherit;
+    font-size: 16px; /* cegah zoom otomatis di iPhone */
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--page);
+    color: var(--text-primary);
+  }
+  .table-info { font-size: .82rem; color: var(--text-secondary); }
+  .table-scroll {
+    overflow: auto;
+    max-height: 460px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-scroll table { font-size: .86rem; }
+  .table-scroll thead th { position: sticky; top: 0; background: var(--surface-1); z-index: 1; }
+  .table-scroll tbody tr:nth-child(even) { background: color-mix(in srgb, var(--page) 60%, transparent); }
+  .pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: .78rem;
+    background: var(--accent-tint);
+    color: var(--text-primary);
+  }
+  .empty-row td { text-align: center; color: var(--text-secondary); padding: 20px; white-space: normal; }
+
+  .status { text-align: center; padding: 40px 16px; color: var(--text-secondary); }
+  .status button {
+    margin-top: 12px;
+    font: inherit;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    cursor: pointer;
+  }
+  /* Temuan utama & rekomendasi */
+  .findings { margin-bottom: 16px; }
+  .findings ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .findings li { margin: 6px 0; }
+  .findings li::marker { color: var(--accent); }
+  .recs { counter-reset: rec; list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+  @media (min-width: 800px) { .recs { grid-template-columns: repeat(3, 1fr); } }
+  .recs li {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--accent-tint);
+    counter-increment: rec;
+  }
+  .recs li::before {
+    content: counter(rec);
+    display: inline-grid;
+    place-items: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    font-size: .85rem;
+    margin-bottom: 6px;
+  }
+  .recs strong { display: block; margin-bottom: 4px; }
+  .recs .why { font-size: .85rem; color: var(--text-secondary); margin: 6px 0 0; }
+
+  /* Pojok data scientist */
+  .panel h3 { font-size: .95rem; margin: 18px 0 8px; }
+  .corr-grid { display: grid; gap: 12px; }
+  @media (min-width: 720px) { .corr-grid { grid-template-columns: repeat(3, 1fr); } }
+  .corr {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .corr .name { font-size: .82rem; color: var(--text-secondary); }
+  .corr .r { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .corr .tag { font-size: .8rem; font-weight: 600; }
+  .corr .meter {
+    position: relative;
+    height: 8px;
+    margin: 8px 0 10px;
+    border-radius: 999px;
+    background: var(--grid);
+  }
+  .corr .meter::after { /* titik nol */
+    content: "";
+    position: absolute;
+    left: 50%; top: -3px; bottom: -3px;
+    width: 2px;
+    background: var(--text-secondary);
+  }
+  .corr .meter span { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
+  .corr .meter span.neg { background: var(--neg); }
+  .corr .scale { display: flex; justify-content: space-between; font-size: .7rem; color: var(--text-secondary); margin-top: -6px; }
+  .corr p { margin: 6px 0 0; font-size: .88rem; }
+  .note { font-size: .82rem; color: var(--text-secondary); margin: 10px 0 0; }
+
+  .sim-control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sim-control label { font-weight: 600; }
+  .sim-control output {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    min-width: 5.5em;
+  }
+  input[type="range"] {
+    flex: 1 1 220px;
+    accent-color: var(--accent);
+    height: 32px; /* area sentuh lebih besar */
+  }
+  .sim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+  .sim-grid .card { box-shadow: none; }
+
+  /* ================= Responsif ================= */
+  /* Layar sangat lebar */
+  @media (min-width: 1400px) {
+    .wrap { max-width: 1280px; }
+  }
+
+  /* Tablet: kartu angka 4 kolom tapi angkanya sedikit lebih kecil */
+  @media (min-width: 640px) and (max-width: 899px) {
+    .card .value { font-size: 1.5rem; }
+    .card .label { min-height: 2.4em; }
+  }
+
+  /* HP */
+  @media (max-width: 480px) {
+    .wrap { padding: 16px 12px 32px; }
+    .filters { margin: 14px -12px 0; padding: 8px 12px; }
+    .filters-label { display: none; }
+    .seg button { padding: 7px 12px; font-size: .85rem; }
+    .cards { gap: 10px; }
+    .card { padding: 12px; }
+    .panel { padding: 14px 12px; border-radius: 12px; }
+    .panel .sub { font-size: .82rem; }
+    .answer { padding: 10px 12px; font-size: .92rem; }
+    .findings li { font-size: .92rem; }
+    .sim-control label { flex: 1 0 100%; }
+  }
+
+  /* HP kecil (misalnya lebar 320–360px) */
+  @media (max-width: 360px) {
+    .card .value { font-size: 1.3rem; }
+    .card .label { font-size: .75rem; }
+    .sim-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Tabel menjadi kartu per responden di HP, supaya tidak perlu digeser ke samping */
+  @media (max-width: 640px) {
+    .table-scroll { max-height: 70vh; border: 0; border-radius: 0; }
+    .table-scroll thead { display: none; }
+    .table-scroll table, .table-scroll tbody { display: block; }
+    .table-scroll tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-1) !important;
+    }
+    .table-scroll td {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border: 0;
+      white-space: normal;
+      text-align: left !important;
+      font-size: .9rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .table-scroll td::before {
+      content: attr(data-label);
+      font-size: .72rem;
+      color: var(--text-secondary);
+    }
+    .table-scroll td.id {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-scroll td.id::before { content: "Responden #"; font-size: inherit; color: inherit; }
+    .table-scroll td .pill { align-self: flex-start; }
+    .table-scroll .empty-row td { grid-column: 1 / -1; }
+    .table-scroll .empty-row td::before { content: none; }
+  }
+
+  .hidden { display: none !important; }
+  footer { margin-top: 24px; font-size: .8rem; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Kebiasaan <span>Media Sosial</span> Pelajar</h1>
+    <p>Ringkasan survei tentang berapa lama pelajar dan mahasiswa bermain media sosial, aplikasi favorit mereka, dan kaitannya dengan jam tidur dan nilai sekolah. Data dimuat langsung dari Google Sheets setiap kali halaman dibuka.</p>
+  </header>
+
+  <div id="status" class="status" role="status">Memuat data…</div>
+
+  <main id="content" class="hidden">
+    <nav class="filters" aria-label="Filter jenjang">
+      <div class="filters-label">Tampilkan jenjang:</div>
+      <div class="seg" id="filter-level"></div>
+    </nav>
+
+    <section class="cards" aria-label="Ringkasan angka" aria-live="polite">
+      <div class="card"><div class="label">Jumlah responden</div><div class="value" id="kpi-n">–</div></div>
+      <div class="card"><div class="label">Rata-rata main medsos</div><div class="value" id="kpi-usage">–</div></div>
+      <div class="card"><div class="label">Rata-rata jam tidur</div><div class="value" id="kpi-sleep">–</div></div>
+      <div class="card"><div class="label">Merasa nilainya terganggu</div><div class="value" id="kpi-affect">–</div></div>
+    </section>
+
+    <section class="panel findings" aria-live="polite">
+      <h2>Temuan utama</h2>
+      <p class="sub" id="findings-sub">Dihitung otomatis dari data.</p>
+      <ul id="findings"></ul>
+    </section>
+
+    <section class="charts">
+      <div class="panel">
+        <h2>Responden per platform</h2>
+        <p class="sub">Aplikasi media sosial yang paling sering dipakai</p>
+        <div class="chart-box tall"><canvas id="chart-platform" aria-label="Grafik batang jumlah responden per platform" role="img"></canvas></div>
+        <details>
+          <summary>Lihat data per platform</summary>
+          <table class="mini">
+            <thead><tr><th>Platform</th><th>Responden</th></tr></thead>
+            <tbody id="table-platform"></tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h2>Nilai terganggu menurut kategori pemakaian</h2>
+        <p class="sub">Persentase responden yang merasa nilainya terganggu. Ringan = kurang dari 3 jam/hari, Sedang = 3–5 jam, Berat = lebih dari 5 jam.</p>
+        <div class="chart-box tall"><canvas id="chart-category" aria-label="Grafik batang persentase nilai terganggu per kategori pemakaian" role="img"></canvas></div>
+        <p class="answer" id="answer-category"></p>
+      </div>
+
+      <div class="panel wide">
+        <h2>Jam main medsos vs jam tidur</h2>
+        <p class="sub">Satu titik = satu responden. Titik yang lebih pekat berarti banyak responden bertumpuk di sana. Garis tren (regresi linear) menunjukkan arah umumnya.</p>
+        <div class="chart-box"><canvas id="chart-scatter" aria-label="Grafik sebar jam main media sosial terhadap jam tidur" role="img"></canvas></div>
+      </div>
+
+      <div class="panel wide">
+        <h2>Apakah pengguna TikTok paling lama main medsos?</h2>
+        <p class="sub">Rata-rata jam main medsos per hari, dikelompokkan menurut platform yang paling sering dipakai. Angka "org" = jumlah responden di kelompok itu; kelompok di bawah 30 orang ditandai ⚠ karena hasilnya kurang bisa diandalkan.</p>
+        <div class="chart-box tall"><canvas id="chart-tiktok" aria-label="Grafik batang rata-rata jam main media sosial per platform" role="img"></canvas></div>
+        <p class="answer" id="answer-tiktok"></p>
+      </div>
+
+      <div class="panel wide">
+        <h2>Pojok data scientist</h2>
+        <p class="sub" id="ds-sub">Seberapa erat jam main medsos berhubungan dengan hal lain?</p>
+
+        <h3>Korelasi (r) dengan jam main medsos</h3>
+        <div class="corr-grid" id="corr"></div>
+        <p class="note">r berkisar dari −1 sampai 1. Mendekati 1 = searah (yang satu naik, yang lain ikut naik), mendekati −1 = berlawanan arah, mendekati 0 = hampir tidak berhubungan. Patokan: |r| ≥ 0,7 kuat, 0,4–0,7 sedang, 0,2–0,4 lemah. Korelasi tidak membuktikan sebab-akibat.</p>
+
+        <h3>Simulasi dari garis regresi</h3>
+        <div class="sim-control">
+          <label for="sim">Kalau main medsos</label>
+          <input type="range" id="sim" min="0.5" max="10" step="0.5" value="5">
+          <output id="sim-out" for="sim">5 jam sehari</output>
+        </div>
+        <div class="sim-grid" aria-live="polite">
+          <div class="card"><div class="label">Perkiraan jam tidur</div><div class="value" id="sim-sleep">–</div></div>
+          <div class="card"><div class="label">Perkiraan skor kecanduan</div><div class="value" id="sim-addicted">–</div></div>
+        </div>
+        <p class="note" id="sim-note"></p>
+      </div>
+
+      <div class="panel wide">
+        <h2>Rekomendasi untuk pelajar</h2>
+        <p class="sub">Tiga saran sederhana, dengan alasan dari data di atas.</p>
+        <ol class="recs" id="recs"></ol>
+      </div>
+
+      <div class="panel wide">
+        <h2>Tabel data responden</h2>
+        <p class="sub">Ketik untuk mencari, misalnya nama negara, platform, "Berat", atau "SMA".</p>
+        <div class="table-tools">
+          <input type="search" id="search" class="search" placeholder="Cari di tabel…" aria-label="Cari di tabel data">
+          <span class="table-info" id="table-info" aria-live="polite"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr id="data-head"></tr></thead>
+            <tbody id="data-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer id="footer"></footer>
+  </main>
+</div>
+
+<script>
+const SHEET_ID = "1mPyxkEUaJudU61xLndUiJI9ZeRR_0gjDC_36csGjNOQ";
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`;
+const JSONP_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?headers=1&tqx=`;
+
+// ---------- Terjemahan label ----------
+const TR = {
+  level: { "High School": "SMA", "Undergraduate": "S1", "Graduate": "S2/S3" },
+  yesno: { "Yes": "Ya", "No": "Tidak" },
+  gender: { "Male": "Laki-laki", "Female": "Perempuan" },
+  relation: { "Single": "Lajang", "In Relationship": "Pacaran", "Complicated": "Rumit" }
+};
+const tr = (map, v) => map[String(v ?? "").trim()] ?? String(v ?? "").trim();
+const LEVELS = ["SMA", "S1", "S2/S3"];
+const CATEGORIES = ["Ringan", "Sedang", "Berat"];
+const CAT_RANGE = { Ringan: "< 3 jam", Sedang: "3–5 jam", Berat: "> 5 jam" };
+const MIN_N = 30;
+
+// Kategori pemakaian: Ringan < 3 jam, Sedang 3–5 jam, Berat > 5 jam
+function usageCategory(h) {
+  if (!Number.isFinite(h)) return "";
+  if (h < 3) return "Ringan";
+  if (h <= 5) return "Sedang";
+  return "Berat";
+}
+
+// ---------- Utilitas ----------
+const fmt = (n, d = 1) => n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+const int = n => n.toLocaleString("id-ID");
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mean = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : NaN;
+const $ = id => document.getElementById(id);
+const smallMQ = window.matchMedia("(max-width: 480px)");
+const isSmall = () => smallMQ.matches;
+
+const statusEl = $("status");
+const contentEl = $("content");
+const charts = {};
+let allRows = [];
+let level = "Semua";
+
+// ---------- Memuat data ----------
+function loadData() {
+  statusEl.textContent = "Memuat data…";
+  statusEl.classList.remove("hidden");
+  contentEl.classList.add("hidden");
+  Papa.parse(CSV_URL, {
+    download: true,
+    header: true,
+    dynamicTyping: true,
+    skipEmptyLines: true,
+    complete: res => {
+      const raw = res.data.filter(r => r.Student_ID != null && r.Student_ID !== "");
+      raw.length ? useData(raw) : loadViaJsonp();
+    },
+    // Saat index.html dibuka langsung sebagai file (file://), Google menolak permintaan CSV (CORS).
+    // Maka pakai cadangan: endpoint gviz Google Sheets lewat JSONP (tag <script>), yang tidak terkena CORS.
+    error: loadViaJsonp
+  });
+}
+
+function loadViaJsonp() {
+  const cbName = "__sheetCb" + Date.now();
+  const script = document.createElement("script");
+  const timer = setTimeout(() => { cleanup(); showError(); }, 15000);
+  function cleanup() { clearTimeout(timer); delete window[cbName]; script.remove(); }
+  window[cbName] = resp => {
+    cleanup();
+    if (!resp || resp.status !== "ok") return showError();
+    const cols = resp.table.cols.map(c => c.label);
+    const raw = resp.table.rows
+      .map(r => Object.fromEntries(cols.map((label, i) => [label, r.c[i] ? r.c[i].v : null])))
+      .filter(r => r.Student_ID != null && r.Student_ID !== "");
+    raw.length ? useData(raw) : showError();
+  };
+  script.onerror = () => { cleanup(); showError(); };
+  script.src = JSONP_URL + encodeURIComponent(`out:json;responseHandler:${cbName}`);
+  document.body.appendChild(script);
+}
+
+function useData(raw) {
+      allRows = raw
+        .map(r => {
+          const usage = Number(r.Avg_Daily_Usage_Hours);
+          return {
+            id: r.Student_ID,
+            age: Number(r.Age),
+            gender: tr(TR.gender, r.Gender),
+            level: tr(TR.level, r.Academic_Level),
+            country: String(r.Country ?? "").trim(),
+            usage,
+            category: usageCategory(usage),       // kolom baru
+            platform: String(r.Most_Used_Platform ?? "Lainnya").trim(),
+            affects: tr(TR.yesno, r.Affects_Academic_Performance),
+            sleep: Number(r.Sleep_Hours_Per_Night),
+            mental: Number(r.Mental_Health_Score),
+            relation: tr(TR.relation, r.Relationship_Status),
+            conflicts: Number(r.Conflicts_Over_Social_Media),
+            addicted: Number(r.Addicted_Score)
+          };
+        });
+      if (!allRows.length) return showError();
+      statusEl.classList.add("hidden");
+      contentEl.classList.remove("hidden");
+      buildFilter();
+      buildTableHead();
+      update();
+}
+
+function showError() {
+  statusEl.innerHTML = "Data gagal dimuat. Periksa koneksi internet lalu coba lagi.<br>";
+  const btn = document.createElement("button");
+  btn.textContent = "Coba lagi";
+  btn.onclick = loadData;
+  statusEl.appendChild(btn);
+}
+
+// ---------- Filter jenjang ----------
+function buildFilter() {
+  const box = $("filter-level");
+  const options = ["Semua", ...LEVELS];
+  box.innerHTML = options.map(opt => {
+    const n = opt === "Semua" ? allRows.length : allRows.filter(r => r.level === opt).length;
+    return `<button type="button" data-level="${esc(opt)}" aria-pressed="${opt === level}">${esc(opt)} <span class="count">(${int(n)})</span></button>`;
+  }).join("");
+  box.onclick = e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    level = btn.dataset.level;
+    box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === btn));
+    update();
+  };
+}
+
+const filtered = () => level === "Semua" ? allRows : allRows.filter(r => r.level === level);
+
+// ---------- Gambar ulang semuanya ----------
+let fits = {};
+
+function update() {
+  const rows = filtered();
+  fits = {
+    sleep: linreg(rows, "sleep"),
+    addicted: linreg(rows, "addicted"),
+    mental: linreg(rows, "mental")
+  };
+  renderKpis(rows);
+  renderFindings(rows);
+  renderCharts(rows);
+  renderDataScience(rows);
+  renderRecommendations(rows);
+  renderTable();
+}
+
+// ---------- Statistik ----------
+// Regresi linear sederhana y = a + b·x dengan x = jam main medsos, plus korelasi Pearson r
+function linreg(rows, yKey) {
+  const pts = rows.filter(r => Number.isFinite(r.usage) && Number.isFinite(r[yKey]));
+  const n = pts.length;
+  if (n < 3) return null;
+  const mx = mean(pts.map(p => p.usage));
+  const my = mean(pts.map(p => p[yKey]));
+  let sxy = 0, sxx = 0, syy = 0;
+  pts.forEach(p => {
+    const dx = p.usage - mx, dy = p[yKey] - my;
+    sxy += dx * dy; sxx += dx * dx; syy += dy * dy;
+  });
+  if (sxx === 0 || syy === 0) return null;
+  const slope = sxy / sxx;
+  return {
+    n, slope,
+    intercept: my - slope * mx,
+    r: sxy / Math.sqrt(sxx * syy),
+    minX: Math.min(...pts.map(p => p.usage)),
+    maxX: Math.max(...pts.map(p => p.usage)),
+    predict(x) { return this.intercept + this.slope * x; }
+  };
+}
+
+function strength(r) {
+  const a = Math.abs(r);
+  if (a >= 0.7) return "kuat";
+  if (a >= 0.4) return "sedang";
+  if (a >= 0.2) return "lemah";
+  return "sangat lemah";
+}
+
+const fmtS = (v, d = 1) => (v < 0 ? "−" : "") + fmt(Math.abs(v), d);
+const fmtR = r => (r < 0 ? "−" : "") + fmt(Math.abs(r), 2);
+const levelText = () => level === "Semua" ? "semua jenjang" : `jenjang ${level}`;
+
+// ---------- Temuan utama (dihitung dari data) ----------
+function renderFindings(rows) {
+  const n = rows.length;
+  const items = [];
+  $("findings-sub").textContent = `Dihitung otomatis dari ${int(n)} responden (${levelText()}).`;
+  if (!n) { $("findings").innerHTML = "<li>Tidak ada data untuk jenjang ini.</li>"; return; }
+
+  // Platform terpopuler
+  const counts = {};
+  rows.forEach(r => { counts[r.platform] = (counts[r.platform] || 0) + 1; });
+  const [topP, topC] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  items.push(`<strong>${esc(topP)}</strong> paling banyak dipakai: ${int(topC)} responden (${fmt(topC / n * 100)}%).`);
+
+  // Kategori ringan vs berat
+  const cat = CATEGORIES.map(c => {
+    const g = rows.filter(r => r.category === c);
+    return { c, n: g.length, pct: g.length ? g.filter(r => r.affects === "Ya").length / g.length * 100 : null };
+  }).filter(g => g.n > 0);
+  if (cat.length >= 2) {
+    const lo = cat[0], hi = cat[cat.length - 1];
+    items.push(`Di kategori <strong>${hi.c}</strong>, ${fmt(hi.pct)}% merasa nilainya terganggu, dibanding ${fmt(lo.pct)}% di kategori ${lo.c}` +
+      ` (${int(hi.n)} vs ${int(lo.n)} responden).`);
+  }
+
+  // Tidur & kecanduan dari regresi
+  const s = fits.sleep, a = fits.addicted;
+  if (s) items.push(`Setiap tambahan 1 jam main medsos, jam tidur rata-rata <strong>${s.slope < 0 ? "berkurang" : "bertambah"} sekitar ${fmt(Math.abs(s.slope))} jam</strong>` +
+    ` (r = ${fmtR(s.r)}, hubungan ${strength(s.r)}).`);
+  if (a) items.push(`Setiap tambahan 1 jam main medsos, skor kecanduan <strong>${a.slope >= 0 ? "naik" : "turun"} sekitar ${fmt(Math.abs(a.slope))} poin</strong>` +
+    ` (r = ${fmtR(a.r)}, hubungan ${strength(a.r)}).`);
+
+  // Kurang tidur
+  const short = rows.filter(r => r.sleep < 7).length;
+  items.push(`${fmt(short / n * 100)}% responden tidur <strong>kurang dari 7 jam</strong> per malam.`);
+
+  // Platform dengan pemakaian terlama (kelompok cukup besar)
+  const groups = {};
+  rows.forEach(r => (groups[r.platform] = groups[r.platform] || []).push(r.usage));
+  const big = Object.entries(groups).filter(([, v]) => v.length >= MIN_N)
+    .map(([p, v]) => ({ p, n: v.length, m: mean(v) })).sort((x, y) => y.m - x.m);
+  if (big.length) items.push(`Di antara platform dengan minimal ${MIN_N} responden, pengguna <strong>${esc(big[0].p)}</strong> main paling lama:` +
+    ` rata-rata ${fmt(big[0].m)} jam/hari (${int(big[0].n)} responden).`);
+
+  // Perbandingan jenjang (hanya saat "Semua")
+  if (level === "Semua") {
+    const lv = LEVELS.map(l => {
+      const g = rows.filter(r => r.level === l);
+      return { l, n: g.length, m: mean(g.map(r => r.usage)) };
+    }).filter(g => g.n).sort((x, y) => y.m - x.m);
+    if (lv.length >= 2) {
+      const top = lv[0];
+      items.push(`Jenjang <strong>${top.l}</strong> paling lama main medsos (rata-rata ${fmt(top.m)} jam/hari)` +
+        (top.n < MIN_N ? `, tapi hanya ${int(top.n)} responden, jadi perlu hati-hati.` : `, dari ${int(top.n)} responden.`));
+    }
+  }
+
+  $("findings").innerHTML = items.map(t => `<li>${t}</li>`).join("");
+}
+
+// ---------- Pojok data scientist ----------
+const CORR_VARS = [
+  { key: "sleep", name: "Jam tidur", up: "makin banyak jam tidurnya", down: "makin sedikit jam tidurnya" },
+  { key: "addicted", name: "Skor kecanduan", up: "makin tinggi skor kecanduannya", down: "makin rendah skor kecanduannya" },
+  { key: "mental", name: "Kesehatan mental", up: "makin tinggi skor kesehatan mentalnya (makin baik)", down: "makin rendah skor kesehatan mentalnya (makin buruk)" }
+];
+
+function renderDataScience(rows) {
+  $("ds-sub").textContent = `Seberapa erat jam main medsos berhubungan dengan hal lain? Dihitung dari ${int(rows.length)} responden (${levelText()}).`;
+  $("corr").innerHTML = CORR_VARS.map(v => {
+    const f = fits[v.key];
+    if (!f) return `<div class="corr"><div class="name">${v.name}</div><p>Data tidak cukup untuk dihitung.</p></div>`;
+    const st = strength(f.r);
+    const dir = f.r < 0 ? "berlawanan arah" : "searah";
+    const sentence = st === "sangat lemah"
+      ? "Hampir tidak ada hubungan dengan jam main medsos."
+      : `${st[0].toUpperCase() + st.slice(1)} dan ${dir}: makin lama main medsos, ${f.r < 0 ? v.down : v.up}.`;
+    const w = Math.abs(f.r) * 50;
+    const left = f.r < 0 ? 50 - w : 50;
+    return `<div class="corr">
+      <div class="name">${v.name}</div>
+      <div class="r">r = ${fmtR(f.r)}</div>
+      <div class="tag">${st}, ${st === "sangat lemah" ? "hampir tidak berhubungan" : dir}</div>
+      <div class="meter" aria-hidden="true"><span class="${f.r < 0 ? "neg" : ""}" style="left:${left}%;width:${w}%"></span></div>
+      <div class="scale" aria-hidden="true"><span>−1</span><span>0</span><span>1</span></div>
+      <p>${sentence}</p>
+    </div>`;
+  }).join("");
+  renderSim();
+}
+
+function renderSim() {
+  const x = Number($("sim").value);
+  $("sim-out").textContent = `${fmt(x)} jam sehari`;
+  const s = fits.sleep, a = fits.addicted;
+  if (!s || !a) {
+    $("sim-sleep").textContent = "–";
+    $("sim-addicted").textContent = "–";
+    $("sim-note").textContent = "Data tidak cukup untuk membuat perkiraan.";
+    return;
+  }
+  const sleep = Math.max(0, s.predict(x));
+  const addRaw = a.predict(x);
+  const addicted = Math.min(10, Math.max(1, addRaw));
+  $("sim-sleep").innerHTML = `${fmt(sleep)}<small>jam/malam</small>`;
+  $("sim-addicted").innerHTML = `${fmt(addicted)}<small>dari 10</small>`;
+
+  const lo = Math.min(s.minX, a.minX), hi = Math.max(s.maxX, a.maxX);
+  let note = `Rumus (${levelText()}): jam tidur ≈ ${fmtS(s.intercept, 2)} ${s.slope < 0 ? "−" : "+"} ${fmt(Math.abs(s.slope), 2)} × jam medsos; ` +
+    `skor kecanduan ≈ ${fmtS(a.intercept, 2)} ${a.slope < 0 ? "−" : "+"} ${fmt(Math.abs(a.slope), 2)} × jam medsos. `;
+  if (x < lo || x > hi) note += `⚠ ${fmt(x)} jam ada di luar rentang data (${fmt(lo)}–${fmt(hi)} jam), jadi perkiraannya kurang bisa dipercaya. `;
+  if (addRaw !== addicted) note += "Skor kecanduan dibatasi ke skala 1–10. ";
+  note += "Ini perkiraan rata-rata, bukan ramalan untuk satu orang.";
+  $("sim-note").textContent = note;
+}
+
+$("sim").addEventListener("input", renderSim);
+
+// ---------- Rekomendasi ----------
+function renderRecommendations(rows) {
+  const cat = Object.fromEntries(CATEGORIES.map(c => {
+    const g = rows.filter(r => r.category === c);
+    return [c, { n: g.length, pct: g.length ? g.filter(r => r.affects === "Ya").length / g.length * 100 : null }];
+  }));
+  const s = fits.sleep, a = fits.addicted, m = fits.mental;
+
+  const why1 = cat.Sedang.n && cat.Berat.n
+    ? `Di data ini, yang merasa nilainya terganggu naik dari ${fmt(cat.Sedang.pct)}% (3–5 jam) menjadi ${fmt(cat.Berat.pct)}% (lebih dari 5 jam).`
+    : "Makin lama main medsos, makin banyak yang merasa nilainya terganggu.";
+  const why2 = s
+    ? `Tiap tambahan 1 jam main medsos berkaitan dengan tidur sekitar ${fmt(Math.abs(s.slope))} jam ${s.slope < 0 ? "lebih sedikit" : "lebih banyak"} (r = ${fmtR(s.r)}).`
+    : "Jam main medsos yang panjang sering memotong jam tidur.";
+  const why3 = a && m
+    ? `Jam main medsos berhubungan ${strength(a.r)} dengan skor kecanduan (r = ${fmtR(a.r)}) dan ${strength(m.r)} dengan kesehatan mental (r = ${fmtR(m.r)}).`
+    : "Pemakaian berlebihan berkaitan dengan kecanduan dan kesehatan mental.";
+
+  const recs = [
+    { t: "Batasi medsos di bawah 5 jam sehari", d: "Pakai fitur pengingat waktu layar (Screen Time / Digital Wellbeing) dan tentukan jam khusus belajar tanpa HP.", why: why1 },
+    { t: "Jauhkan HP minimal 1 jam sebelum tidur", d: "Taruh HP di luar jangkauan kasur dan matikan notifikasi malam, supaya bisa tidur 7–9 jam.", why: why2 },
+    { t: "Kenali tanda kecanduan, jaga kesehatan mental", d: "Kalau sulit berhenti scrolling atau mudah cemas, coba ‘puasa medsos’ sehari dalam seminggu dan ceritakan ke teman, orang tua, atau guru BK.", why: why3 }
+  ];
+  $("recs").innerHTML = recs.map(r => `<li><strong>${r.t}</strong>${r.d}<p class="why">Alasannya: ${r.why}</p></li>`).join("");
+}
+
+function renderKpis(rows) {
+  const n = rows.length;
+  const affected = rows.filter(r => r.affects === "Ya").length;
+  const countries = new Set(rows.map(r => r.country)).size;
+  $("kpi-n").textContent = int(n);
+  $("kpi-usage").innerHTML = n ? `${fmt(mean(rows.map(r => r.usage).filter(Number.isFinite)))}<small>jam/hari</small>` : "–";
+  $("kpi-sleep").innerHTML = n ? `${fmt(mean(rows.map(r => r.sleep).filter(Number.isFinite)))}<small>jam/malam</small>` : "–";
+  $("kpi-affect").innerHTML = n ? `${fmt(affected / n * 100)}<small>%</small>` : "–";
+  $("footer").textContent = `Sumber: Google Sheets · ${int(allRows.length)} responden dari ${new Set(allRows.map(r => r.country)).size} negara` +
+    (level === "Semua" ? "." : ` · Sedang menampilkan jenjang ${level}: ${int(n)} responden dari ${countries} negara.`);
+}
+
+function chartTheme() {
+  return {
+    textPri: css("--text-primary"),
+    textSec: css("--text-secondary"),
+    grid: css("--grid"),
+    accent: css("--accent"),
+    accentSoft: css("--accent-soft"),
+    muted: css("--muted"),
+    trend: css("--trend"),
+    surface: css("--surface-1"),
+    border: css("--border")
+  };
+}
+
+// Label angka di ujung batang (kanan untuk batang mendatar, atas untuk batang tegak)
+const barLabels = {
+  id: "barLabels",
+  afterDatasetsDraw(chart, args, opts) {
+    const { ctx } = chart;
+    const format = opts.format || (v => v);
+    const horizontal = chart.options.indexAxis === "y";
+    ctx.save();
+    ctx.fillStyle = opts.color;
+    ctx.font = `600 ${isSmall() ? 11 : 12}px ` + Chart.defaults.font.family;
+    ctx.textBaseline = horizontal ? "middle" : "bottom";
+    ctx.textAlign = horizontal ? "left" : "center";
+    chart.getDatasetMeta(0).data.forEach((bar, i) => {
+      const v = chart.data.datasets[0].data[i];
+      if (v == null) return;
+      if (horizontal) ctx.fillText(format(v, i), bar.x + 6, bar.y);
+      else ctx.fillText(format(v, i), bar.x, bar.y - 6);
+    });
+    ctx.restore();
+  }
+};
+
+function renderCharts(rows) {
+  const t = chartTheme();
+  const n = rows.length;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = isSmall() ? 11 : 12;
+  Chart.defaults.color = t.textSec;
+  Object.values(charts).forEach(c => c.destroy());
+
+  const tooltip = {
+    backgroundColor: t.surface,
+    titleColor: t.textPri,
+    bodyColor: t.textPri,
+    borderColor: t.border,
+    borderWidth: 1,
+    padding: 10,
+    displayColors: false
+  };
+  const hBarScales = xTitle => ({
+    x: { beginAtZero: true, grid: { color: t.grid }, border: { display: false }, ticks: { precision: 0 },
+         title: { display: !!xTitle, text: xTitle, color: t.textSec } },
+    y: { grid: { display: false }, border: { display: false }, ticks: { color: t.textPri, autoSkip: false } }
+  });
+  const barStyle = { borderRadius: 4, borderSkipped: "start", barPercentage: 0.75, categoryPercentage: 0.9 };
+
+  // 1) Responden per platform
+  const counts = {};
+  rows.forEach(r => { counts[r.platform] = (counts[r.platform] || 0) + 1; });
+  const platforms = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  $("table-platform").innerHTML = platforms
+    .map(([p, c]) => `<tr><td>${esc(p)}</td><td>${int(c)} (${fmt(c / n * 100)}%)</td></tr>`).join("");
+
+  charts.platform = new Chart($("chart-platform"), {
+    type: "bar",
+    data: { labels: platforms.map(p => p[0]), datasets: [{ data: platforms.map(p => p[1]), backgroundColor: t.accent, ...barStyle }] },
+    options: {
+      indexAxis: "y",
+      maintainAspectRatio: false,
+      layout: { padding: { right: 36 } },
+      plugins: {
+        legend: { display: false },
+        barLabels: { color: t.textPri },
+        tooltip: { ...tooltip, callbacks: { label: c => `${int(c.parsed.x)} responden (${fmt(c.parsed.x / n * 100)}%)` } }
+      },
+      scales: hBarScales()
+    },
+    plugins: [barLabels]
+  });
+
+  // 2) % nilai terganggu per kategori pemakaian
+  const cat = CATEGORIES.map(c => {
+    const g = rows.filter(r => r.category === c);
+    const yes = g.filter(r => r.affects === "Ya").length;
+    return { c, n: g.length, yes, pct: g.length ? yes / g.length * 100 : null };
+  });
+  charts.category = new Chart($("chart-category"), {
+    type: "bar",
+    data: {
+      labels: cat.map(g => [`${g.n < MIN_N ? "⚠ " : ""}${g.c} (${CAT_RANGE[g.c]})`, `${int(g.n)} org`]),
+      datasets: [{ data: cat.map(g => g.pct == null ? null : Math.round(g.pct * 10) / 10), backgroundColor: t.accent,
+                   borderRadius: 4, borderSkipped: "start", barPercentage: 0.6, categoryPercentage: 0.9 }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      layout: { padding: { top: 22 } },
+      plugins: {
+        legend: { display: false },
+        barLabels: { color: t.textPri, format: v => fmt(v) + "%" },
+        tooltip: { ...tooltip, callbacks: {
+          title: items => `${cat[items[0].dataIndex].c} (${CAT_RANGE[cat[items[0].dataIndex].c]})`,
+          label: c => {
+            const g = cat[c.dataIndex];
+            return [`${fmt(g.pct)}% merasa nilainya terganggu`, `${int(g.yes)} dari ${int(g.n)} responden`];
+          }
+        } }
+      },
+      scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: t.textPri, autoSkip: false, maxRotation: 0 } },
+        y: { beginAtZero: true, max: 100, grid: { color: t.grid }, border: { display: false },
+             ticks: { callback: v => v + "%", stepSize: 25 } }
+      }
+    },
+    plugins: [barLabels]
+  });
+  const withData = cat.filter(g => g.n > 0);
+  const small = withData.filter(g => g.n < MIN_N).map(g => `${g.c} (${g.n} org)`);
+  let catAnswer;
+  if (!withData.length) {
+    catAnswer = "Tidak ada data untuk jenjang ini.";
+  } else {
+    const parts = withData.map(g => `${g.c} ${fmt(g.pct)}%`).join(", ");
+    const hi = withData.reduce((a, b) => (b.pct > a.pct ? b : a));
+    catAnswer = `Makin berat pemakaian, makin banyak yang merasa nilainya terganggu: ${parts}; tertinggi di kategori ${hi.c}.`;
+    const ordered = withData.every((g, i) => i === 0 || g.pct >= withData[i - 1].pct);
+    if (!ordered) catAnswer = `Persentase yang merasa nilainya terganggu: ${parts}; tertinggi di kategori ${hi.c}.`;
+    if (small.length) catAnswer += ` Hati-hati, kelompok ${small.join(" dan ")} isinya sedikit.`;
+  }
+  $("answer-category").textContent = catAnswer;
+
+  // 3) Sebaran jam main vs jam tidur + garis tren (regresi linear)
+  const fs = fits.sleep;
+  const trendData = fs ? [{ x: fs.minX, y: fs.predict(fs.minX) }, { x: fs.maxX, y: fs.predict(fs.maxX) }] : [];
+  charts.scatter = new Chart($("chart-scatter"), {
+    type: "scatter",
+    data: {
+      datasets: [{
+        label: "Responden",
+        data: rows.map(r => ({ x: r.usage, y: r.sleep })),
+        backgroundColor: t.accentSoft,
+        borderColor: t.surface,
+        borderWidth: 1,
+        pointRadius: isSmall() ? 4 : 5,
+        pointHoverRadius: 7,
+        pointHoverBackgroundColor: t.accent,
+        order: 2
+      }, {
+        type: "line",
+        label: fs ? `Garis tren (r = ${fmtR(fs.r)})` : "Garis tren",
+        data: trendData,
+        borderColor: t.trend,
+        backgroundColor: t.trend,
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        pointHitRadius: 0,
+        fill: false,
+        order: 1
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: "top",
+          align: "start",
+          labels: { color: t.textPri, usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 14,
+            generateLabels: chart => Chart.defaults.plugins.legend.labels.generateLabels(chart).map((l, i) => ({
+              ...l, pointStyle: i === 1 ? "line" : "circle", lineWidth: i === 1 ? 3 : 0,
+              strokeStyle: i === 1 ? t.trend : l.strokeStyle, fillStyle: i === 1 ? t.trend : t.accent
+            })) }
+        },
+        tooltip: { ...tooltip, filter: item => item.datasetIndex === 0,
+          callbacks: { label: c => `Main ${fmt(c.parsed.x)} jam · Tidur ${fmt(c.parsed.y)} jam` } }
+      },
+      scales: {
+        x: { title: { display: true, text: "Jam main medsos per hari", color: t.textSec }, grid: { color: t.grid }, border: { display: false } },
+        y: { title: { display: true, text: "Jam tidur per malam", color: t.textSec }, grid: { color: t.grid }, border: { display: false } }
+      }
+    }
+  });
+
+  // 4) Apakah pengguna TikTok paling lama main medsos?
+  const groups = {};
+  rows.forEach(r => { if (Number.isFinite(r.usage)) (groups[r.platform] = groups[r.platform] || []).push(r.usage); });
+  const usage = Object.entries(groups)
+    .map(([p, v]) => ({ p, n: v.length, mean: mean(v) }))
+    .sort((a, b) => b.mean - a.mean);
+
+  charts.tiktok = new Chart($("chart-tiktok"), {
+    type: "bar",
+    data: {
+      labels: usage.map(g => `${g.n < MIN_N ? "⚠ " : ""}${g.p} · ${g.n} org`),
+      datasets: [{ data: usage.map(g => Math.round(g.mean * 100) / 100),
+                   backgroundColor: usage.map(g => g.p === "TikTok" ? t.accent : t.muted), ...barStyle }]
+    },
+    options: {
+      indexAxis: "y",
+      maintainAspectRatio: false,
+      layout: { padding: { right: 56 } },
+      plugins: {
+        legend: { display: false },
+        barLabels: { color: t.textPri, format: v => fmt(v) + " jam" },
+        tooltip: { ...tooltip, callbacks: {
+          title: items => usage[items[0].dataIndex].p,
+          label: c => {
+            const g = usage[c.dataIndex];
+            return [`Rata-rata ${fmt(g.mean)} jam/hari`, `${g.n} responden${g.n < MIN_N ? " (sedikit)" : ""}`];
+          }
+        } }
+      },
+      scales: hBarScales("Rata-rata jam main medsos per hari")
+    },
+    plugins: [barLabels]
+  });
+
+  const top = usage[0];
+  const tt = usage.find(g => g.p === "TikTok");
+  const ttRank = tt ? usage.indexOf(tt) + 1 : 0;
+  let answer;
+  if (!tt) answer = "Tidak ada responden yang paling sering memakai TikTok di kelompok ini.";
+  else if (ttRank === 1) answer = `Ya, pengguna TikTok paling lama main medsos, rata-rata ${fmt(tt.mean)} jam per hari (${tt.n} responden).`;
+  else answer = `Tidak, yang paling lama justru pengguna ${top.p} (rata-rata ${fmt(top.mean)} jam per hari, ${top.n} responden), ` +
+    `sedangkan TikTok ada di urutan ke-${ttRank} dengan ${fmt(tt.mean)} jam per hari (${tt.n} responden).`;
+  $("answer-tiktok").textContent = answer;
+}
+
+// ---------- Tabel data yang bisa dicari ----------
+const COLUMNS = [
+  { key: "id", label: "ID", num: true },
+  { key: "age", label: "Umur", num: true },
+  { key: "gender", label: "Jenis kelamin" },
+  { key: "level", label: "Jenjang" },
+  { key: "country", label: "Negara" },
+  { key: "usage", label: "Jam medsos/hari", num: true, f: v => fmt(v) },
+  { key: "category", label: "Kategori pemakaian", pill: true },
+  { key: "platform", label: "Platform" },
+  { key: "affects", label: "Nilai terganggu" },
+  { key: "sleep", label: "Jam tidur", num: true, f: v => fmt(v) },
+  { key: "mental", label: "Kesehatan mental", num: true },
+  { key: "relation", label: "Status hubungan" },
+  { key: "conflicts", label: "Konflik karena medsos", num: true },
+  { key: "addicted", label: "Skor kecanduan", num: true }
+];
+
+function buildTableHead() {
+  $("data-head").innerHTML = COLUMNS.map(c => `<th class="${c.num ? "num" : ""}" scope="col">${esc(c.label)}</th>`).join("");
+}
+
+function renderTable() {
+  const base = filtered();
+  const terms = $("search").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const shown = terms.length
+    ? base.filter(r => {
+        const text = COLUMNS.map(c => c.f ? c.f(r[c.key]) : r[c.key]).join(" ").toLowerCase();
+        return terms.every(t => text.includes(t));
+      })
+    : base;
+  $("data-body").innerHTML = shown.length
+    ? shown.map(r => "<tr>" + COLUMNS.map(c => {
+        const raw = r[c.key];
+        const v = esc(c.f && Number.isFinite(raw) ? c.f(raw) : raw ?? "");
+        const cls = [c.num ? "num" : "", c.key === "id" ? "id" : ""].join(" ").trim();
+        return `<td class="${cls}" data-label="${esc(c.label)}">${c.pill && v ? `<span class="pill">${v}</span>` : v}</td>`;
+      }).join("") + "</tr>").join("")
+    : `<tr class="empty-row"><td colspan="${COLUMNS.length}">Tidak ada data yang cocok dengan pencarian.</td></tr>`;
+  $("table-info").textContent = `Menampilkan ${int(shown.length)} dari ${int(base.length)} responden` +
+    (level === "Semua" ? "" : ` (jenjang ${level})`);
+}
+
+// Gambar ulang grafik saat layar melewati batas ukuran HP (mis. HP diputar),
+// supaya ukuran huruf dan titik grafik ikut menyesuaikan.
+smallMQ.addEventListener("change", () => { if (allRows.length) renderCharts(filtered()); });
+
+let searchTimer;
+$("search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderTable, 150);
+});
+
+loadData();
+</script>
+</body>
+</html>
