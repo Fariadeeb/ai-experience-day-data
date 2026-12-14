@@ -286,6 +286,60 @@
   .recs strong { display: block; margin-bottom: 4px; }
   .recs .why { font-size: .85rem; color: var(--text-secondary); margin: 6px 0 0; }
 
+  /* Alur kerja & sumber data */
+  .about { display: grid; gap: 16px; margin-top: 16px; grid-template-columns: minmax(0, 1fr); }
+  .steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; counter-reset: step; }
+  @media (min-width: 600px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .steps li {
+    position: relative;
+    counter-increment: step;
+    padding: 14px 14px 14px 58px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-1);
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 14px; top: 14px;
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+  .steps strong { display: block; margin-bottom: 2px; }
+  .steps p { margin: 0; font-size: .86rem; color: var(--text-secondary); }
+  .steps .tool {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 600;
+    background: var(--accent-tint);
+    color: var(--text-primary);
+  }
+  .source-list { margin: 8px 0 0; display: grid; gap: 10px; }
+  .source-list div { display: grid; gap: 2px; }
+  @media (min-width: 720px) { .source-list div { grid-template-columns: 180px minmax(0, 1fr); gap: 12px; } }
+  .source-list dt { font-size: .82rem; color: var(--text-secondary); }
+  .source-list dd { margin: 0; }
+  .source-list a { color: var(--accent); }
+  .derived { margin-top: 12px; }
+  .derived table { font-size: .88rem; }
+  .derived td { white-space: normal; vertical-align: top; }
+  .derived td:first-child { font-weight: 600; white-space: nowrap; }
+  .arrow { color: var(--text-secondary); }
+  @media (max-width: 480px) {
+    .derived thead { display: none; }
+    .derived table, .derived tbody, .derived tr, .derived td { display: block; }
+    .derived tr { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .derived td { border: 0; padding: 2px 0; }
+  }
+
   /* Pojok data scientist */
   .panel h3 { font-size: .95rem; margin: 18px 0 8px; }
   .corr-grid { display: grid; gap: 12px; }
@@ -532,6 +586,90 @@
           <table>
             <thead><tr id="data-head"></tr></thead>
             <tbody id="data-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" aria-label="Tentang dashboard ini">
+      <div class="panel">
+        <h2>Alur kerja dashboard</h2>
+        <p class="sub">Tahapan pembuatan dashboard ini, dari mencari data sampai bisa dibuka online.</p>
+        <ol class="steps">
+          <li>
+            <strong>Cari dataset di Kaggle</strong>
+            <p>Mencari dataset terbuka tentang kebiasaan media sosial pelajar di Kaggle, situs kumpulan dataset publik.</p>
+            <span class="tool">Kaggle</span>
+          </li>
+          <li>
+            <strong>Unduh CSV</strong>
+            <p>Mengunduh datanya dalam bentuk file CSV: satu baris per responden, 13 kolom.</p>
+            <span class="tool">CSV</span>
+          </li>
+          <li>
+            <strong>Simpan di Google Sheets</strong>
+            <p>Mengunggah CSV ke Google Sheets, supaya data bisa diambil lewat link dan diperbarui tanpa mengubah kode dashboard.</p>
+            <span class="tool">Google Sheets</span>
+          </li>
+          <li>
+            <strong>Rapikan dan tambah kolom</strong>
+            <p>Memeriksa nilai kosong atau aneh, lalu menambah kolom turunan: kategori pemakaian dan terjemahan label ke Bahasa Indonesia.</p>
+            <span class="tool">PapaParse + JavaScript</span>
+          </li>
+          <li>
+            <strong>Dashboard HTML + Chart.js</strong>
+            <p>Membuat satu file <code>index.html</code>: kartu angka, grafik, filter jenjang, korelasi &amp; regresi, dan tabel yang bisa dicari.</p>
+            <span class="tool">HTML · CSS · Chart.js</span>
+          </li>
+          <li>
+            <strong>Deploy lewat GitHub</strong>
+            <p>Menyimpan kode di GitHub dan menerbitkannya dengan GitHub Pages. Setiap perubahan yang di-push ke <code>main</code> otomatis tampil online.</p>
+            <span class="tool">GitHub Pages</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="panel">
+        <h2>Sumber data</h2>
+        <dl class="source-list">
+          <div>
+            <dt>Dataset</dt>
+            <dd><strong>Student Social Media Addiction Analysis Dataset</strong>, Zahra Nusrat, Kaggle, 2026. Lisensi <strong>CC0</strong> (domain publik, bebas dipakai).</dd>
+          </div>
+          <div>
+            <dt>Salinan dari</dt>
+            <dd><a href="https://www.kaggle.com/datasets/adilshamim8/social-media-addiction-vs-relationships" target="_blank" rel="noopener">Students' Social Media Addiction</a>, Adil Shamim, Kaggle, 2025.</dd>
+          </div>
+          <div>
+            <dt>Isi</dt>
+            <dd><span id="src-n">705</span> responden pelajar dan mahasiswa dari <span id="src-countries">110</span> negara.</dd>
+          </div>
+          <div>
+            <dt>Diambil dari</dt>
+            <dd>Google Sheets (salinan CSV dataset), dimuat langsung setiap kali halaman dibuka.</dd>
+          </div>
+        </dl>
+
+        <div class="derived">
+          <h3>Kolom turunan yang dibuat di dashboard</h3>
+          <p class="sub">Dihitung otomatis saat data dimuat. Isi spreadsheet aslinya tidak diubah.</p>
+          <table class="mini-derived">
+            <thead><tr><th>Kolom</th><th>Isi</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Kategori pemakaian</td>
+                <td>Dari <code>Avg_Daily_Usage_Hours</code>: <strong>Ringan</strong> (kurang dari 3 jam), <strong>Sedang</strong> (3–5 jam), <strong>Berat</strong> (lebih dari 5 jam).</td>
+              </tr>
+              <tr>
+                <td>Terjemahan label</td>
+                <td>
+                  High School <span class="arrow">→</span> SMA · Undergraduate <span class="arrow">→</span> S1 · Graduate <span class="arrow">→</span> S2/S3<br>
+                  Yes <span class="arrow">→</span> Ya · No <span class="arrow">→</span> Tidak<br>
+                  Male <span class="arrow">→</span> Laki-laki · Female <span class="arrow">→</span> Perempuan<br>
+                  Single <span class="arrow">→</span> Lajang · In Relationship <span class="arrow">→</span> Pacaran · Complicated <span class="arrow">→</span> Rumit
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
@@ -884,7 +1022,10 @@ function renderKpis(rows) {
   $("kpi-usage").innerHTML = n ? `${fmt(mean(rows.map(r => r.usage).filter(Number.isFinite)))}<small>jam/hari</small>` : "–";
   $("kpi-sleep").innerHTML = n ? `${fmt(mean(rows.map(r => r.sleep).filter(Number.isFinite)))}<small>jam/malam</small>` : "–";
   $("kpi-affect").innerHTML = n ? `${fmt(affected / n * 100)}<small>%</small>` : "–";
-  $("footer").textContent = `Sumber: Google Sheets · ${int(allRows.length)} responden dari ${new Set(allRows.map(r => r.country)).size} negara` +
+  const allCountries = new Set(allRows.map(r => r.country)).size;
+  $("src-n").textContent = int(allRows.length);
+  $("src-countries").textContent = allCountries;
+  $("footer").textContent = `Sumber data: Student Social Media Addiction Analysis Dataset (Zahra Nusrat, Kaggle, 2026, CC0) · ${int(allRows.length)} responden dari ${allCountries} negara` +
     (level === "Semua" ? "." : ` · Sedang menampilkan jenjang ${level}: ${int(n)} responden dari ${countries} negara.`);
 }
 
