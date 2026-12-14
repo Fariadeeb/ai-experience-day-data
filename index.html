@@ -906,7 +906,7 @@ function renderCharts(rows) {
     type: "bar",
     data: {
       labels: cat.map(g => [`${g.n < MIN_N ? "⚠ " : ""}${g.c} (${CAT_RANGE[g.c]})`, `${int(g.n)} org`]),
-      datasets: [{ data: cat.map(g => g.pct == null ? null : Math.round(g.pct * 10) / 10), backgroundColor: t.accent,
+      datasets: [{ data: cat.map(g => g.pct), backgroundColor: t.accent,
                    borderRadius: 4, borderSkipped: "start", barPercentage: 0.6, categoryPercentage: 0.9 }]
     },
     options: {
@@ -983,10 +983,11 @@ function renderCharts(rows) {
           display: true,
           position: "top",
           align: "start",
-          labels: { color: t.textPri, usePointStyle: true, boxWidth: 8, boxHeight: 8, padding: 14,
-            generateLabels: chart => Chart.defaults.plugins.legend.labels.generateLabels(chart).map((l, i) => ({
-              ...l, pointStyle: i === 1 ? "line" : "circle", lineWidth: i === 1 ? 3 : 0,
-              strokeStyle: i === 1 ? t.trend : l.strokeStyle, fillStyle: i === 1 ? t.trend : t.accent
+          reverse: false,
+          labels: { color: t.textPri, usePointStyle: true, sort: (a, b) => a.datasetIndex - b.datasetIndex, boxWidth: 8, boxHeight: 8, padding: 14,
+            generateLabels: chart => Chart.defaults.plugins.legend.labels.generateLabels(chart).map(l => ({
+              ...l, pointStyle: l.datasetIndex === 1 ? "line" : "circle", lineWidth: l.datasetIndex === 1 ? 3 : 0,
+              strokeStyle: l.datasetIndex === 1 ? t.trend : l.strokeStyle, fillStyle: l.datasetIndex === 1 ? t.trend : t.accent
             })) }
         },
         tooltip: { ...tooltip, filter: item => item.datasetIndex === 0,
@@ -1010,7 +1011,7 @@ function renderCharts(rows) {
     type: "bar",
     data: {
       labels: usage.map(g => `${g.n < MIN_N ? "⚠ " : ""}${g.p} · ${g.n} org`),
-      datasets: [{ data: usage.map(g => Math.round(g.mean * 100) / 100),
+      datasets: [{ data: usage.map(g => g.mean),
                    backgroundColor: usage.map(g => g.p === "TikTok" ? t.accent : t.muted), ...barStyle }]
     },
     options: {
